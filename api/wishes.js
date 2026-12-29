@@ -25,7 +25,7 @@ export default async function handler(request, response) {
     const wish = normalizeWish(request.body);
     const id = randomUUID();
     await put(`wishes/${id}.json`, JSON.stringify({ ...wish, id }), {
-      access: "public",
+      access: "private",
       addRandomSuffix: false,
       contentType: "application/json",
     });
