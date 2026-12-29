@@ -11,6 +11,7 @@ function App() {
   const [dark, setDark] = useState(() => localStorage.getItem("grandwish-theme") === "dark");
   const [sharedWish, setSharedWish] = useState<Wish | null>(() => readWish());
   const [showBuilder, setShowBuilder] = useState(false);
+  const [linkError, setLinkError] = useState("");
 
   useEffect(() => {
     localStorage.setItem("grandwish-theme", dark ? "dark" : "light");
@@ -38,6 +39,7 @@ function App() {
   const createLink = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!wish.recipient.trim()) return;
+    setLinkError("");
     const recentWish = {
       recipient: wish.recipient.trim(),
       message: wish.message.trim() || "May this new year bring you joy and beautiful surprises.",
@@ -67,10 +69,7 @@ function App() {
       window.history.pushState(null, "", url);
       setSharedWish(saved);
     } catch {
-      const url = new URL(window.location.href);
-      url.hash = `wish=${encodeURIComponent(JSON.stringify(wish))}`;
-      window.history.pushState(null, "", url);
-      setSharedWish(wish);
+      setLinkError("We couldn't create your share link. Please check your connection and try again.");
     }
   };
 
@@ -112,6 +111,7 @@ function App() {
       wish={wish}
       setWish={setWish}
       onSubmit={createLink}
+      linkError={linkError}
     />
   );
 }

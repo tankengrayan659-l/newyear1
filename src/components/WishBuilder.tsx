@@ -10,9 +10,10 @@ type WishBuilderProps = {
   wish: Wish;
   setWish: (wish: Wish) => void;
   onSubmit: (event: React.FormEvent) => void;
+  linkError: string;
 };
 
-export function WishBuilder({ dark, setDark, wish, setWish, onSubmit }: WishBuilderProps) {
+export function WishBuilder({ dark, setDark, wish, setWish, onSubmit, linkError }: WishBuilderProps) {
   return (
     <main className={`min-h-screen transition-colors duration-500 ${dark ? "bg-black text-white" : "bg-white text-slate-900"}`}>
       <div className={`min-h-screen ${dark
@@ -150,6 +151,11 @@ export function WishBuilder({ dark, setDark, wish, setWish, onSubmit }: WishBuil
               Create my wish
               <span aria-hidden="true">→</span>
             </button>
+            {linkError && (
+              <p role="alert" className="mt-3 text-center text-xs font-semibold text-red-500">
+                {linkError}
+              </p>
+            )}
             <p className={`mt-3 text-center text-[10px] ${dark ? "text-slate-500" : "text-slate-400"}`}>No sign-up. Just celebration.</p>
           </motion.form>
         </section>
