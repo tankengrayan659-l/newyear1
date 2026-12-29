@@ -4,7 +4,6 @@ import { Check, Copy } from "lucide-react";
 import type { TapBurst, Wish } from "../types";
 import { Fireworks } from "./Fireworks";
 import { ThemeToggle } from "./ThemeToggle";
-import { Footer } from "./Footer";
 import { CartoonSky } from "./CartoonSky";
 import { LaunchSequence } from "./LaunchSequence";
 
@@ -25,11 +24,11 @@ export function CelebrationPage({ wish, dark, setDark, celebrationYear, onBack }
   const fireworksAudio = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    document.body.style.overflow = launched ? "" : "hidden";
+    document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [launched]);
+  }, []);
 
   useEffect(() => {
     if (!launched) return;
@@ -153,7 +152,7 @@ export function CelebrationPage({ wish, dark, setDark, celebrationYear, onBack }
           setTapBursts((current) => current.filter((burst) => burst.id !== id));
         }, 1900);
       }}
-      className={`relative min-h-screen overflow-hidden ${
+      className={`relative h-[100dvh] min-h-0 overflow-hidden ${
         dark ? "bg-black text-white" : "bg-white text-slate-900"
       }`}
     >
@@ -182,7 +181,7 @@ export function CelebrationPage({ wish, dark, setDark, celebrationYear, onBack }
         initial={{ opacity: 0, y: 24 }}
         animate={launched ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
         transition={{ duration: 1.1, delay: 2.7 }}
-        className={`relative z-10 flex min-h-screen flex-col items-center justify-center px-6 py-28 text-center ${
+        className={`relative z-10 flex h-full min-h-0 flex-col items-center justify-center overflow-hidden px-3 py-14 text-center sm:px-6 sm:py-16 ${
           launched ? "pointer-events-auto" : "pointer-events-none"
         }`}
       >
@@ -192,44 +191,45 @@ export function CelebrationPage({ wish, dark, setDark, celebrationYear, onBack }
             animate={{ opacity: 1, scale: 1 }}
             src={wish.imageUrl}
             alt={`Photo sent with ${wish.recipient}'s New Year wish`}
-            className="mb-7 h-44 w-44 rounded-[2rem] border-4 border-white/70 object-cover shadow-2xl sm:h-52 sm:w-52"
+            className="mb-2 h-16 w-16 shrink-0 rounded-2xl border-2 border-white/70 object-cover shadow-xl sm:mb-3 sm:h-20 sm:w-20"
           />
         )}
-        <p className={`mb-5 text-xs font-bold tracking-[0.32em] uppercase ${dark ? "text-sky-100" : "text-sky-600"}`}>A special wish for</p>
-        <h1 className={`font-display max-w-5xl text-6xl leading-none font-bold tracking-tight sm:text-8xl md:text-[9rem] ${dark ? "text-white" : "text-slate-900"}`}>
+        <p className={`mb-1 text-[9px] font-bold tracking-[0.28em] uppercase sm:mb-2 sm:text-xs ${dark ? "text-sky-100" : "text-sky-600"}`}>A special wish for</p>
+        <h1 className={`font-display max-w-full text-[clamp(2.5rem,8vw,7rem)] leading-[0.88] font-bold tracking-tight break-words ${dark ? "text-white" : "text-slate-900"}`}>
           {wish.recipient}
         </h1>
         <motion.div
           animate={{ scale: [1, 1.025, 1] }}
           transition={{ duration: 3, repeat: Infinity }}
-          className={`my-8 font-display text-7xl font-bold tracking-widest sm:text-9xl ${dark ? "text-white drop-shadow-[0_0_28px_rgba(125,211,252,.8)]" : "text-sky-500"}`}
+          className={`my-2 font-display text-[clamp(3.25rem,9vw,7.5rem)] leading-none font-bold tracking-widest sm:my-3 ${dark ? "text-white drop-shadow-[0_0_28px_rgba(125,211,252,.8)]" : "text-sky-500"}`}
         >
           {celebrationYear}
         </motion.div>
-        <p className={`font-display -mt-4 mb-7 text-2xl font-bold tracking-wide sm:text-3xl ${dark ? "text-sky-100" : "text-sky-600"}`}>Happy New Year</p>
-        <p className={`font-display max-w-xl text-xl leading-relaxed italic sm:text-3xl ${dark ? "text-sky-50" : "text-slate-600"}`}>
+        <p className={`font-display mb-2 text-lg font-bold tracking-wide sm:mb-3 sm:text-2xl ${dark ? "text-sky-100" : "text-sky-600"}`}>Happy New Year</p>
+        <p className={`font-display max-w-xl text-sm leading-snug italic sm:text-lg ${dark ? "text-sky-50" : "text-slate-600"}`}>
           {wish.message || "May every new beginning bring you joy, hope, and beautiful surprises."}
         </p>
-        <p className={`mt-5 text-sm ${dark ? "text-sky-100/80" : "text-slate-500"}`}>May every moment shine brighter than the last.</p>
-        <button
-          onClick={copyLink}
-          className="mt-9 flex items-center gap-2 rounded-full bg-sky-500 px-6 py-3 text-sm font-bold text-white shadow-xl transition hover:-translate-y-0.5"
-        >
-          {copied ? <Check size={17} /> : <Copy size={17} />}
-          {copied ? "Link copied" : "Share this wish"}
-        </button>
-        <button
-          onClick={onBack}
-          className={`mt-4 rounded-full border px-5 py-3 text-sm font-bold transition ${
-            dark
-              ? "border-white/20 bg-white/10 text-white hover:bg-white/20"
-              : "border-sky-200 bg-white/80 text-sky-950 hover:bg-sky-50"
-          }`}
-        >
-          Send wishes to someone else
-        </button>
+        <p className={`mt-2 hidden text-xs sm:block ${dark ? "text-sky-100/80" : "text-slate-500"}`}>May every moment shine brighter than the last.</p>
+        <div className="mt-3 flex flex-col items-center gap-2 sm:mt-4 sm:flex-row">
+          <button
+            onClick={copyLink}
+            className="flex items-center gap-2 rounded-full bg-sky-500 px-5 py-2 text-xs font-bold text-white shadow-xl transition hover:-translate-y-0.5 sm:px-6 sm:py-2.5 sm:text-sm"
+          >
+            {copied ? <Check size={16} /> : <Copy size={16} />}
+            {copied ? "Link copied" : "Share this wish"}
+          </button>
+          <button
+            onClick={onBack}
+            className={`rounded-full border px-5 py-2 text-xs font-bold transition sm:px-6 sm:py-2.5 sm:text-sm ${
+              dark
+                ? "border-white/20 bg-white/10 text-white hover:bg-white/20"
+                : "border-sky-200 bg-white/80 text-sky-950 hover:bg-sky-50"
+            }`}
+          >
+            Send wishes to someone else
+          </button>
+        </div>
       </motion.section>
-      <Footer dark={dark} />
     </main>
   );
 }
