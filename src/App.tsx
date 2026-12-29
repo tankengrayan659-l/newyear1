@@ -62,14 +62,17 @@ function App() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(wish),
       });
-      if (!response.ok) throw new Error("Unable to save wish");
+      if (!response.ok) {
+        const result = await response.json().catch(() => null) as { error?: string } | null;
+        throw new Error(result?.error || "Unable to save wish");
+      }
       const saved = (await response.json()) as Wish;
       const url = new URL(window.location.href);
       url.hash = `wish=${saved.id}`;
       window.history.pushState(null, "", url);
       setSharedWish(saved);
-    } catch {
-      setLinkError("We couldn't create your share link. Please check your connection and try again.");
+    } catch (error) {
+      setLinkError(error instanceof Error ? error.message : "We couldn't create your share link. Please try again.");
     }
   };
 
