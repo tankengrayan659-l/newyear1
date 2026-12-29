@@ -6,11 +6,9 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",
-    "preview": "vite preview",
-    "start": "npm run build && node server/index.mjs"
+    "preview": "vite preview"
   },
   "dependencies": {
-    "@vercel/blob": "^2.9.0",
     "framer-motion": "^12.23.26",
     "lucide-react": "^0.468.0",
     "react": "^19.2.3",

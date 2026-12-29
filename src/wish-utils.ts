@@ -27,18 +27,6 @@ export function readWish(): Wish | null {
 
 }
 
-export function getWishIdFromHash(): string | null {
-  const match = window.location.hash.match(/^#wish=([^&]+)$/);
-  if (!match) return null;
-  try {
-    const value = decodeURIComponent(match[1]);
-    if (value.startsWith("{")) return null;
-    return /^[a-zA-Z0-9-]{36}$/.test(value) ? value : null;
-  } catch {
-    return null;
-  }
-}
-
 export function getCelebrationYear() {
   const now = new Date();
   return now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();

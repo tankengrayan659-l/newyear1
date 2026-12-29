@@ -173,7 +173,7 @@ function resizeImage(file: File): Promise<string> {
       const image = new Image();
       image.onerror = () => reject(new Error("Unable to load image"));
       image.onload = () => {
-        const maxSize = 1200;
+        const maxSize = 480;
         const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(image.width * scale);
@@ -181,7 +181,7 @@ function resizeImage(file: File): Promise<string> {
         const context = canvas.getContext("2d");
         if (!context) return reject(new Error("Unable to process image"));
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.82));
+        resolve(canvas.toDataURL("image/jpeg", 0.55));
       };
       image.src = String(reader.result);
     };

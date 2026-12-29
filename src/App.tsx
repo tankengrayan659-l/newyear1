@@ -4,7 +4,7 @@ import { LandingPage } from "./components/LandingPage";
 import { WishBuilder } from "./components/WishBuilder";
 import { defaultWish } from "./constants";
 import type { Wish } from "./types";
-import { getCelebrationYear, getWishIdFromHash, readWish } from "./wish-utils";
+import { getCelebrationYear, readWish } from "./wish-utils";
 
 function App() {
   const [wish, setWish] = useState<Wish>(defaultWish);
@@ -18,25 +18,14 @@ function App() {
   }, [dark]);
 
   useEffect(() => {
-    const handleHash = async () => {
-      const wishId = getWishIdFromHash();
-      if (wishId) {
-        try {
-          const response = await fetch(`/api/wishes/${wishId}`);
-          if (response.ok) setSharedWish((await response.json()) as Wish);
-        } catch {
-          setSharedWish(null);
-        }
-        return;
-      }
+    const handleHash = () => {
       setSharedWish(readWish());
     };
-    void handleHash();
     window.addEventListener("hashchange", handleHash);
     return () => window.removeEventListener("hashchange", handleHash);
   }, []);
 
-  const createLink = async (event: React.FormEvent) => {
+  const createLink = (event: React.FormEvent) => {
     event.preventDefault();
     if (!wish.recipient.trim()) return;
     setLinkError("");
@@ -56,24 +45,10 @@ function App() {
     } catch {
       localStorage.setItem("grandwish-recent", JSON.stringify([recentWish]));
     }
-    try {
-      const response = await fetch("/api/wishes", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(wish),
-      });
-      if (!response.ok) {
-        const result = await response.json().catch(() => null) as { error?: string } | null;
-        throw new Error(result?.error || "Unable to save wish");
-      }
-      const saved = (await response.json()) as Wish;
-      const url = new URL(window.location.href);
-      url.hash = `wish=${saved.id}`;
-      window.history.pushState(null, "", url);
-      setSharedWish(saved);
-    } catch (error) {
-      setLinkError(error instanceof Error ? error.message : "We couldn't create your share link. Please try again.");
-    }
+    const url = new URL(window.location.href);
+    url.hash = `wish=${encodeURIComponent(JSON.stringify(wish))}`;
+    window.history.pushState(null, "", url);
+    setSharedWish(wish);
   };
 
   const backToBuilder = () => {
