@@ -1,5 +1,4 @@
 import { motion } from "framer-motion";
-import { styleOptions } from "../constants";
 import type { Wish } from "../types";
 import { ThemeToggle } from "./ThemeToggle";
 import { Footer } from "./Footer";
@@ -89,64 +88,6 @@ export function WishBuilder({ dark, setDark, wish, setWish, onSubmit, linkError 
               }`}
             />
 
-            <label htmlFor="wish-image" className="mb-2 block text-xs font-bold">Add a photo <span className={dark ? "text-slate-500" : "text-slate-400"}>optional</span></label>
-            {wish.imageUrl ? (
-              <div className="mb-6 overflow-hidden rounded-xl border border-sky-100">
-                <img src={wish.imageUrl} alt="Sender-selected wish photo" className="h-36 w-full object-cover" />
-                <button
-                  type="button"
-                  onClick={() => setWish({ ...wish, imageUrl: undefined })}
-                  className="w-full py-2 text-xs font-bold text-sky-600"
-                >
-                  Remove photo
-                </button>
-              </div>
-            ) : (
-              <input
-                id="wish-image"
-                type="file"
-                accept="image/*"
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  if (!file) return;
-                  resizeImage(file).then((imageUrl) => setWish({ ...wish, imageUrl }));
-                }}
-                className={`mb-6 block w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-sky-500 file:px-3 file:py-2 file:font-bold file:text-white ${
-                  dark ? "text-slate-400" : "text-slate-500"
-                }`}
-              />
-            )}
-
-            <fieldset>
-              <legend className="mb-3 text-xs font-bold">Choose the celebration</legend>
-              <div className="grid grid-cols-3 gap-2.5">
-                {styleOptions.map((option) => (
-                  <label
-                    key={option.value}
-                    className={`cursor-pointer rounded-xl border p-2 transition ${
-                      wish.style === option.value
-                        ? "border-sky-500 ring-1 ring-sky-500"
-                        : dark
-                          ? "border-white/10 hover:border-white/25"
-                          : "border-sky-100 hover:border-sky-300"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="style"
-                      value={option.value}
-                      checked={wish.style === option.value}
-                      onChange={() => setWish({ ...wish, style: option.value })}
-                      className="sr-only"
-                    />
-                    <span className={`block h-14 rounded-lg bg-linear-to-br ${option.swatch}`} />
-                    <span className="mt-2 block text-[10px] font-bold">{option.title}</span>
-                    <span className={`mt-0.5 hidden text-[8px] sm:block ${dark ? "text-slate-500" : "text-slate-400"}`}>{option.description}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
             <button type="submit" className="mt-7 flex w-full items-center justify-between rounded-xl bg-sky-500 px-5 py-4 text-sm font-bold text-white shadow-lg shadow-sky-500/25 transition hover:-translate-y-0.5 hover:bg-sky-400">
               Create my wish
               <span aria-hidden="true">→</span>
@@ -163,28 +104,4 @@ export function WishBuilder({ dark, setDark, wish, setWish, onSubmit, linkError 
       </div>
     </main>
   );
-}
-
-function resizeImage(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Unable to read image"));
-    reader.onload = () => {
-      const image = new Image();
-      image.onerror = () => reject(new Error("Unable to load image"));
-      image.onload = () => {
-        const maxSize = 480;
-        const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.round(image.width * scale);
-        canvas.height = Math.round(image.height * scale);
-        const context = canvas.getContext("2d");
-        if (!context) return reject(new Error("Unable to process image"));
-        context.drawImage(image, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.55));
-      };
-      image.src = String(reader.result);
-    };
-    reader.readAsDataURL(file);
-  });
 }

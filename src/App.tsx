@@ -4,7 +4,7 @@ import { LandingPage } from "./components/LandingPage";
 import { WishBuilder } from "./components/WishBuilder";
 import { defaultWish } from "./constants";
 import type { Wish } from "./types";
-import { getCelebrationYear, readWish } from "./wish-utils";
+import { getCelebrationTarget, getCelebrationYear, readWish } from "./wish-utils";
 
 function App() {
   const [wish, setWish] = useState<Wish>(defaultWish);
@@ -57,7 +57,8 @@ function App() {
     setShowBuilder(true);
   };
 
-  const celebrationYear = getCelebrationYear();
+  const celebrationTarget = getCelebrationTarget();
+  const celebrationYear = getCelebrationYear(celebrationTarget);
 
   if (sharedWish) {
     return (
@@ -66,6 +67,7 @@ function App() {
         dark={dark}
         setDark={setDark}
         celebrationYear={celebrationYear}
+        celebrationTarget={celebrationTarget}
         onBack={backToBuilder}
       />
     );
@@ -77,6 +79,7 @@ function App() {
         dark={dark}
         setDark={setDark}
         celebrationYear={celebrationYear}
+        celebrationTarget={celebrationTarget}
         onCreate={() => setShowBuilder(true)}
       />
     );

@@ -1,13 +1,15 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Fireworks } from "./Fireworks";
 import { ThemeToggle } from "./ThemeToggle";
 import { Footer } from "./Footer";
+import { Countdown } from "./Countdown";
 
 type LandingPageProps = {
   dark: boolean;
   setDark: (value: boolean) => void;
   celebrationYear: number;
+  celebrationTarget: Date;
   onCreate: () => void;
 };
 
@@ -16,14 +18,8 @@ type RecentWish = {
   message: string;
 };
 
-export function LandingPage({ dark, setDark, celebrationYear, onCreate }: LandingPageProps) {
-  const [remaining, setRemaining] = useState(getRemainingTime);
+export function LandingPage({ dark, setDark, celebrationYear, celebrationTarget, onCreate }: LandingPageProps) {
   const [recentWishes] = useState<RecentWish[]>(() => loadRecentWishes());
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setRemaining(getRemainingTime()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
 
   return (
     <main className={`min-h-screen overflow-hidden ${dark ? "bg-black text-white" : "bg-white text-slate-900"}`}>
@@ -62,30 +58,23 @@ export function LandingPage({ dark, setDark, celebrationYear, onCreate }: Landin
           }`}
         >
           <Fireworks dark={dark} tapBursts={[]} compact />
-          <div className="relative z-10 w-full -translate-y-8">
-            <p className="font-display mt-2 text-center text-[7.5rem] leading-none font-bold tracking-[0.08em] text-sky-500 sm:text-[9rem]">
+          <span className="absolute top-10 left-10 h-2.5 w-2.5 rounded-full bg-sky-400/70" />
+          <span className="absolute top-24 right-14 h-2 w-2 rounded-full bg-sky-300/80" />
+          <span className="absolute bottom-28 left-16 h-1.5 w-1.5 rounded-full bg-sky-400/70" />
+          <span className="absolute right-20 bottom-44 h-2.5 w-2.5 rounded-full bg-sky-300/80" />
+          <span className="absolute top-16 right-28 h-1.5 w-1.5 rotate-45 bg-sky-400/60" />
+          <span className="absolute bottom-20 left-28 h-1.5 w-1.5 rotate-45 bg-sky-300/80" />
+          <div className="relative z-10 w-full">
+            <p className="font-display text-center text-[7.5rem] leading-none font-black tracking-[0.02em] text-sky-500 sm:text-[9.5rem]">
               {celebrationYear}
             </p>
-            <p className="font-display -mt-2 text-center text-4xl font-bold tracking-wide text-sky-600 sm:text-5xl">
+            <p className="font-display -mt-1 text-center text-4xl font-black tracking-wide text-sky-600 sm:text-5xl">
               Happy New Year
             </p>
-            <div className="mt-6 grid grid-cols-4 gap-2" aria-label="Countdown to New Year">
-              {[
-                ["Days", remaining.days],
-                ["Hours", remaining.hours],
-                ["Mins", remaining.minutes],
-                ["Secs", remaining.seconds],
-              ].map(([label, value]) => (
-                <div
-                  key={label}
-                  className={`rounded-xl border px-2 py-3 ${dark ? "border-white/10 bg-white/5" : "border-sky-100 bg-sky-50"}`}
-                >
-                  <p className="font-display text-xl font-bold text-sky-500">{String(value).padStart(2, "0")}</p>
-                  <p className={`mt-1 text-[8px] font-bold tracking-wider uppercase ${dark ? "text-slate-400" : "text-slate-500"}`}>{label}</p>
-                </div>
-              ))}
+            <div className="mt-7">
+              <Countdown target={celebrationTarget} dark={dark} hero />
             </div>
-            <p className={`font-display mt-7 text-center text-xl italic ${dark ? "text-slate-300" : "text-slate-600"}`}>
+            <p className={`font-display mt-8 text-center text-xl leading-tight font-semibold italic ${dark ? "text-slate-300" : "text-slate-600"}`}>
               May every moment shine brighter than the last.
             </p>
           </div>
@@ -122,20 +111,6 @@ export function LandingPage({ dark, setDark, celebrationYear, onCreate }: Landin
       <Footer dark={dark} />
     </main>
   );
-}
-
-function getRemainingTime() {
-  const now = new Date();
-  const nextYear = new Date(now.getFullYear() + 1, 0, 1);
-  const difference = Math.max(nextYear.getTime() - now.getTime(), 0);
-  const totalSeconds = Math.floor(difference / 1000);
-
-  return {
-    days: Math.floor(totalSeconds / 86400),
-    hours: Math.floor((totalSeconds % 86400) / 3600),
-    minutes: Math.floor((totalSeconds % 3600) / 60),
-    seconds: totalSeconds % 60,
-  };
 }
 
 function loadRecentWishes(): RecentWish[] {

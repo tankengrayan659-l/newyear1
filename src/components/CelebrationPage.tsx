@@ -6,16 +6,18 @@ import { Fireworks } from "./Fireworks";
 import { ThemeToggle } from "./ThemeToggle";
 import { CartoonSky } from "./CartoonSky";
 import { LaunchSequence } from "./LaunchSequence";
+import { Countdown } from "./Countdown";
 
 type CelebrationPageProps = {
   wish: Wish;
   dark: boolean;
   setDark: (value: boolean) => void;
   celebrationYear: number;
+  celebrationTarget: Date;
   onBack: () => void;
 };
 
-export function CelebrationPage({ wish, dark, setDark, celebrationYear, onBack }: CelebrationPageProps) {
+export function CelebrationPage({ wish, dark, setDark, celebrationYear, celebrationTarget, onBack }: CelebrationPageProps) {
   const [copied, setCopied] = useState(false);
   const [tapBursts, setTapBursts] = useState<TapBurst[]>([]);
   const [launched, setLaunched] = useState(false);
@@ -170,6 +172,9 @@ export function CelebrationPage({ wish, dark, setDark, celebrationYear, onBack }
           </motion.div>
           <p className="font-display text-4xl font-bold sm:text-6xl">A surprise is waiting</p>
           <p className="mt-4 text-sm text-sky-100 sm:text-base">Double tap anywhere to light the fireworks</p>
+          <div className="mt-7">
+            <Countdown target={celebrationTarget} dark />
+          </div>
         </div>
       )}
       {launched && <LaunchSequence />}
@@ -185,23 +190,14 @@ export function CelebrationPage({ wish, dark, setDark, celebrationYear, onBack }
           launched ? "pointer-events-auto" : "pointer-events-none"
         }`}
       >
-        {wish.imageUrl && (
-          <motion.img
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            src={wish.imageUrl}
-            alt={`Photo sent with ${wish.recipient}'s New Year wish`}
-            className="mb-2 h-16 w-16 shrink-0 rounded-2xl border-2 border-white/70 object-cover shadow-xl sm:mb-3 sm:h-20 sm:w-20"
-          />
-        )}
         <p className={`mb-1 text-[9px] font-bold tracking-[0.28em] uppercase sm:mb-2 sm:text-xs ${dark ? "text-sky-100" : "text-sky-600"}`}>A special wish for</p>
-        <h1 className={`font-display max-w-full text-[clamp(2.5rem,8vw,7rem)] leading-[0.88] font-bold tracking-tight break-words ${dark ? "text-white" : "text-slate-900"}`}>
+        <h1         className={`font-display max-w-full text-[clamp(2.5rem,8vw,7rem)] leading-[0.88] font-black tracking-tight break-words ${dark ? "text-white" : "text-slate-900"}`}>
           {wish.recipient}
         </h1>
         <motion.div
           animate={{ scale: [1, 1.025, 1] }}
           transition={{ duration: 3, repeat: Infinity }}
-          className={`my-2 font-display text-[clamp(3.25rem,9vw,7.5rem)] leading-none font-bold tracking-widest sm:my-3 ${dark ? "text-white drop-shadow-[0_0_28px_rgba(125,211,252,.8)]" : "text-sky-500"}`}
+          className={`my-2 font-display text-[clamp(4.5rem,12vw,11rem)] leading-none font-black tracking-widest sm:my-3 ${dark ? "text-white drop-shadow-[0_0_28px_rgba(125,211,252,.8)]" : "text-sky-500"}`}
         >
           {celebrationYear}
         </motion.div>
